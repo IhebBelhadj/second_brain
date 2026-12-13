@@ -23,6 +23,7 @@ Containers/
     ├── Kubernetes architecture.md components under the hood: etcd, API server, controllers, scheduler, kubelet/CRI/CNI/CSI, kube-proxy, CoreDNS
     ├── Kubernetes manifest syntax.md   apiVersion/kind/metadata/spec/status, YAML types, API groups, labels/selectors, PodSpec, units, ports, kubectl explain
     ├── Kubernetes worked example.md   e-commerce shop with every common object in YAML, step by step, and the mental model
+    ├── kubectl get vs describe vs logs.md   compare: which inspection command for which symptom, events only, useful flags
     └── Objects/                   one note per object type, all named "Kubernetes <Kind>"
         ├── Kubernetes Pod.md, Kubernetes ReplicaSet.md, Kubernetes Deployment.md, Kubernetes StatefulSet.md,
         │   Kubernetes DaemonSet.md, Kubernetes Job.md, Kubernetes CronJob.md                     workloads

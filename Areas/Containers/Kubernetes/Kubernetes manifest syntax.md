@@ -491,6 +491,12 @@ spec:
       targetPort: http    # → containerPort named "http" (8080)
 ```
 
+Rules the API enforces on `ports`:
+- It's a **list**: every entry starts with `-`, even when there's only one
+- When a Service has **more than one port**, every port needs a `name`
+- A port name is at most **15 characters**, lowercase letters, digits and `-`, and must contain a letter (`http`, `metrics`, `grpc-api`)
+- `protocol` defaults to `TCP` (Transmission Control Protocol); `UDP` (User Datagram Protocol) and `SCTP` (Stream Control Transmission Protocol) must be set explicitly
+
 ## Kinds without spec
 
 Not every kind has `spec`. Kinds that are pure data or pure rules put their fields at the top level:
@@ -619,6 +625,7 @@ kubectl diff -f web.yaml                          # what would change on the liv
 - Env values, label values that look like numbers, and booleans meant as text must be quoted
 - `m` is milli: `500m` CPU is half a core, `128m` memory is a fraction of a byte. Memory is `Mi`/`Gi`
 - `Mi` (1024²) isn't `M` (1000²)
+- A Service with several ports must name every one, and a port name is 15 characters at most
 - `command` replaces `ENTRYPOINT`, `args` replaces `CMD`
 - ConfigMaps, Secrets, ServiceAccounts, RBAC and StorageClasses have no `spec`
 - Secret `data` is base64, which is encoding, not encryption. `stringData` takes plain text
@@ -628,6 +635,7 @@ kubectl diff -f web.yaml                          # what would change on the liv
 ## Related
 - The objects:: [[Kubernetes]], [[Kubernetes Pod]], [[Kubernetes Deployment]], [[Kubernetes Service]], [[Kubernetes ConfigMap]], [[Kubernetes Secret]], [[Kubernetes RBAC]], [[Kubernetes CronJob]]
 - All of it on one app:: [[Kubernetes worked example]]
+- Debugging commands:: [[kubectl get vs describe vs logs]]
 - What happens after apply:: [[Kubernetes architecture]], [[Container orchestration]] (desired state and reconciliation)
 - Adding kinds:: [[Kubernetes CustomResourceDefinition]]
 - The image side (ENTRYPOINT/CMD):: [[Docker]], [[Docker image tags]]
@@ -657,6 +665,9 @@ Can I change a Deployment's selector after creation? :: No, it's immutable. Dele
 Which objects are wired by labels, and which by name? :: Groups that change (pods) by labels: Service, Deployment, NetworkPolicy, PDB. Single objects by name: ConfigMap, Secret, PVC, ServiceAccount, Service in an Ingress
 What do command and args replace in the image? :: command replaces ENTRYPOINT, args replaces CMD
 Why must env values like 8080 or true be quoted? :: Env var values are strings, and unquoted YAML turns them into a number or boolean, which the API rejects
+When must Service ports have a name? :: When the Service has more than one port (every port then needs one)
+What are the rules for a port name? :: At most 15 characters, lowercase letters, digits and -, at least one letter
+What does targetPort default to? :: The value of port
 What does 500m CPU mean? What does 128m memory mean? :: Half a core. 0.128 bytes (m = milli), almost certainly meant to be 128Mi
 What's the difference between 256Mi and 256M? :: Mi is powers of 1024 (268,435,456 bytes), M powers of 1000 (256,000,000 bytes)
 What's the difference between port, targetPort, containerPort and nodePort? :: port: the Service's port for clients. targetPort: the pod port traffic goes to (number or name). containerPort: what the container listens on (informational). nodePort: the port opened on every node (30000–32767)

@@ -135,6 +135,8 @@ The pod's `restartPolicy` decides what the kubelet does when a container exits: 
 | **Burstable** | At least one request or limit set, not Guaranteed | In between |
 | **BestEffort** | No requests or limits at all | First |
 
+  At runtime the two resources behave differently. Going over the **CPU limit** gets the container **throttled** (slowed down, never killed). Going over the **memory limit** gets it **killed** (`OOMKilled`, OOM = Out Of Memory, exit code 137). A limit without a request makes the request equal to the limit.
+
 - **Shutdown**: when a pod is deleted, it's removed from Service endpoints, the `preStop` hook runs, the containers get **SIGTERM** (the termination signal), and after `terminationGracePeriodSeconds` (30 s by default) whatever is left gets **SIGKILL (the kill signal, which can't be caught)** (see [[Inter-process communication]])
 
 ### Stage 6: why pods are never created by hand
@@ -180,6 +182,7 @@ Endpoint removal and SIGTERM happen at the same time, so requests still arrive f
 - Two containers in one pod listening on the same port
 - Using `latest` image tags: nodes can run different images under one name
 - No requests: BestEffort, evicted first, and invisible to autoscaling
+- Expecting a CPU limit to kill a busy container: CPU is throttled, only memory kills
 - Liveness probes that check dependencies
 - Ignoring SIGTERM: in-flight requests cut at every deploy
 
@@ -189,6 +192,7 @@ Endpoint removal and SIGTERM happen at the same time, so requests still arrive f
 - Configured by:: [[Kubernetes ConfigMap]], [[Kubernetes Secret]], [[Kubernetes ServiceAccount]]
 - Storage:: [[Kubernetes PersistentVolumeClaim]]
 - The YAML fields (PodSpec):: [[Kubernetes manifest syntax]]
+- Debugging commands:: [[kubectl get vs describe vs logs]]
 - Runs on:: [[Kubernetes Node]]
 - Overview:: [[Kubernetes]], [[Kubernetes architecture]], [[Kubernetes worked example]]
 - Under the hood:: [[Docker]] (images, PID 1), [[Network interfaces]] (namespaces, veth)
@@ -211,3 +215,5 @@ Is a pod rescheduled when its node dies? :: No. A controller creates a new pod e
 What is the pause container? :: The container holding the pod's network namespace
 What does kubectl debug do on a pod? :: Adds an ephemeral container (with tools) to a running pod
 Exit code 137 with OOMKilled? :: The container exceeded its memory limit
+What happens when a container goes over its CPU limit? Its memory limit? :: CPU: throttled, keeps running. Memory: killed (OOMKilled, exit 137)
+What request does a container get if it sets only a limit? :: The request is set equal to the limit
